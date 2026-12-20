@@ -1,11 +1,11 @@
 ---
 name: interview
-description: "Relentless interview that sharpens a plan or design until shared understanding, then settles it into a task spec in .agentdocs/workflow/. Use when the user wants to stress-test their thinking, uses any 'grill' / '拷问' trigger phrases, or needs requirements aligned and finalized before a task."
+description: "Relentless interview that sharpens a plan or design until shared understanding. Use when the user wants to stress-test their thinking, uses any 'grill' / '拷问' trigger phrases, or needs requirements aligned before a task."
 ---
 
-# 访谈与定稿
+# 访谈
 
-无情访谈用户,直到达成共享理解;然后把共识定稿为任务规格,写入暂存区。
+无情访谈用户,直到达成共享理解。
 
 讨论中产生的术语与决策的沉淀由 `agent-docs` 纪律承载,本 skill 不自带写规则。
 
@@ -35,17 +35,10 @@ description: "Relentless interview that sharpens a plan or design until shared u
 
 **主动挑战,不等人问**:用户用词与术语表冲突时当场指出;模糊词要求区分;领域概念间关系用边界场景压测;用户说法与代码矛盾时指出。
 
-## 定稿:规格写入暂存区
+## 终点
 
-前沿为空——设计树的每个分支都已走过,没有默默假设留下——且用户确认达成共享理解后:
+前沿为空——设计树的每个分支都已走过,没有默默假设留下——且用户确认达成共享理解后,访谈收尾:
 
 1. **探索代码库**(若本次会话尚未探索):遵循 `agent-docs` skill 的读纪律;
 2. **确定测试边界**:找出将要验证本功能的既有接缝(seam),优先复用既有接缝,新接缝放在尽可能高的位置,全库接缝越少越好。与用户确认接缝选择;
-3. **合成规格**:按 [task-doc-template.md](task-doc-template.md) 写入 `.agentdocs/workflow/YYMMDD-slug/task.md`。`YYMMDD` 为当日日期,`slug` 为短横线连接的英文任务简述。只写行为、位置与验证方式,对话里没有的决策填"待定";
-4. **执行提示**:告知用户需要并行执行时用 `/team-dev`(它会读取规格并拆分工单)。
-
-简单任务(单文件、单步、低风险)不需要规格:访谈结论明确后直接实现,不写入暂存区。
-
-## 退化
-
-所在仓库没有 `.agentdocs/` 时,访谈照常进行;到了定稿步骤,告诉用户先运行 `/agentdocs-setup`,不自行创建目录。
+3. **落盘**:规格的写与不写、位置与模板都由 `agent-docs` 规定,调 Skill 工具执行它。

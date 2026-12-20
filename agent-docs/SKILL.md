@@ -1,13 +1,13 @@
 ---
 name: agent-docs
-description: Project memory discipline for repos with an .agentdocs/ workspace. Use when starting a coding task in such a repo (ls .agentdocs/ first, then read what the task touches), when a term or decision crystallizes during discussion, when deciding what to persist after finishing a task, or when .agentdocs/ is missing but the task needs it.
+description: Project memory discipline for repos with an .agentdocs/ workspace. Use when starting a coding task in such a repo (ls .agentdocs/ first, then read what the task touches), when writing a task spec or splitting it into tickets, when a term or decision crystallizes during discussion, when deciding what to persist after finishing a task, or when .agentdocs/ is missing but the task needs it.
 ---
 
 # 工程记忆纪律
 
 `.agentdocs/` 是项目的记忆,不是文档库,更不是流程引擎:知识库里只放记忆(术语、决策、领域知识),过程产物(规格、工单)只进暂存区,任务结束即清空。
 
-本 skill 是唯一持有 `.agentdocs/` 读写规则的 skill,其他 skill 不自带写规则。
+本 skill 是唯一持有 `.agentdocs/` 读写规则的 skill,其他 skill 不自带写规则;规格与工单的写法、拆法也只在这里规定,派发与协调由 agent 所在环境承担。
 
 本 skill 假设所在仓库已由 `/agentdocs-setup` 初始化。若 `.agentdocs/` 不存在而任务需要它,告诉用户运行 `/agentdocs-setup`,不自行创建目录结构。
 
@@ -59,14 +59,31 @@ description: Project memory discipline for repos with an .agentdocs/ workspace. 
 
 任务的规格与工单是过程产物,生命周期止于任务结束:
 
-- 进行中任务的规格与工单放 `workflow/YYMMDD-slug/`(规格 `task.md`,工单 `tickets/NN-slug.md`),由 `/interview` 定稿与 `/team-dev` 拆解时写入;
+- 进行中任务的规格与工单放 `workflow/YYMMDD-slug/`(`YYMMDD` 为当日日期,`slug` 为短横线连接的英文任务简述);
+- **规格** `task.md`:任务经 `/interview` 对齐后写入,简单任务(单文件、单步、低风险)除外;只写行为、位置与验证方式,对话里没有的决策填"待定";
+- **工单** `tickets/NN-slug.md`:任务要分给多个上下文执行(换会话、派子代理)时,把规格拆成工单;工单是任务的唯一来源,变更先改工单,口头补充不构成任务;
 - 任务结束时:先完成上面的知识沉淀,然后删除该任务目录;`workflow/` 清空后目录本身不保留;
 - 历史归档依赖 git,不设 `done/`;跨会话恢复长任务靠暂存区里的规格与工单。
+
+拆工单按**贯通切片**:
+
+- 每张切片窄而完整地贯穿所有层(schema、API、UI、测试):纵向,不是单层的横向切片;
+- 完成的切片可独立演示或验证;
+- 每张切片的量级适配一个全新 context window;
+- 每张工单声明**阻塞边**:必须先完成的其他工单。无阻塞边的工单可立即开始;`NN` 从 `01` 起按依赖顺序,被阻塞者在前;
+- 寻找 prefactor 机会:先让变更容易,再做容易的变更;prefactor 工单排在最前;
+- 工单不写具体文件路径与代码片段(易过期);例外:原型产出的关键形状可内联。
+
+**宽改造是贯通切片的例外**:一次机械变更(重命名列、改共享符号类型)的影响面覆盖全库时,单次编辑同时破坏大量调用点,没有切片能独立保持测试通过。按 expand-contract 排序:先 expand(新旧并存,无破坏),再分批迁移调用点(每批一张工单,阻塞于 expand),最后 contract(删除旧形式,阻塞于全部迁移批)。
+
+拆分结果以编号列表呈现(每张:标题、阻塞于、交付的端到端行为),与用户确认粒度、阻塞边、是否需要合并或再拆,迭代到用户认可后写入。工单存在拆分缺陷(粒度不对、遗漏依赖)时,先修订工单再继续。
 
 ## 格式
 
 - 术语表:读 [GLOSSARY-FORMAT.md](GLOSSARY-FORMAT.md) 后再写 `glossary.md`
 - 决策记录:读 [ADR-FORMAT.md](ADR-FORMAT.md) 后再写 `adr/`
+- 规格:读 [task-doc-template.md](task-doc-template.md) 后再写 `task.md`
+- 工单:读 [ticket-template.md](ticket-template.md) 后再写 `tickets/`
 
 ## 边界
 
