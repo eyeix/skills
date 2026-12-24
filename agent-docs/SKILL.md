@@ -90,4 +90,4 @@ description: Project memory discipline for repos with an .agentdocs/ workspace. 
 
 ## 边界
 
-- 跨项目记忆(用户偏好、机器差异)不写入 `.agentdocs/`,属 engram 的范围。
+- 跨项目记忆(用户偏好、机器差异)不写入 `.agentdocs/`。

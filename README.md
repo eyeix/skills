@@ -57,9 +57,6 @@
 - [`commit-msg`](./commit-msg/SKILL.md) — 生成 Conventional Commits 提交信息
 - [`sync-readme`](./sync-readme/SKILL.md) — README 与实际状态系统性对账
 - [`sync-claude-md`](./sync-claude-md/SKILL.md) — CLAUDE.md 与实际状态系统性对账
-- [`engram`](./engram/SKILL.md) — 跨项目全局记忆:`setup` 登记 hooks、`review` 整理、`sync` 多机同步、`status` 查看状态
-
-> engram 由[同名插件](https://github.com/eyeix/engram)改造而来,hooks 脚本复制自基线提交 `0062298`,上游变更需手动同步。
 
 ## License
 
