@@ -1,6 +1,6 @@
 ---
 name: agent-docs
-description: Project memory discipline for repos with an .agentdocs/ workspace. Use when starting a coding task in such a repo (ls .agentdocs/ first, then read what the task touches), when writing a task spec or splitting it into tickets, when a term or decision crystallizes during discussion, when deciding what to persist after finishing a task, or when .agentdocs/ is missing but the task needs it.
+description: Project memory discipline for repos with an .agentdocs/ workspace. Use before making judgments or changes in repository tasks, including discussion, review and coding; when writing a task spec or splitting it into tickets; when a term or decision crystallizes during discussion; when deciding what to persist after finishing a task; or when .agentdocs/ is missing but the task needs it.
 ---
 
 # 工程记忆纪律
@@ -25,10 +25,13 @@ description: Project memory discipline for repos with an .agentdocs/ workspace. 
 
 ## 读:任务开始前
 
-1. `ls .agentdocs/`;领域文档按文件名与首行"何时读"判断与当前任务的相关性,逐一定位阅读相关者;
-2. 涉及领域术语时读 `glossary.md`(若存在)。输出中的命名使用术语表规定的词,不使用其标记为避免的同义词;
-3. 产出与既有决策记录(`adr/`)冲突时,显式指出冲突与理由,不静默覆盖;
-4. 目录或文件不存在时静默继续,不标记缺失,不建议预先创建。
+在涉及仓库的任务中,包括讨论方案、审查与编码,给出判断或修改之前执行以下步骤;同一任务的后续对话按需补读。
+
+1. `ls .agentdocs/`;领域文档按文件名与首行"何时读"判断与当前任务的相关性,逐一阅读相关者;
+2. 检查 `adr/` 中的文件名,阅读与当前任务相关的决策记录;产出与既有决策冲突时,显式指出冲突与理由,不静默覆盖;
+3. 涉及领域术语时读 `glossary.md`(若存在)。输出中的命名使用术语表规定的词,不使用其标记为避免的同义词;
+4. 续做任务时,检查 `workflow/` 并阅读对应的规格与工单;
+5. 目录或文件不存在时静默继续,不标记缺失,不建议预先创建。
 
 ## 写:知识沉淀
 
