@@ -11,4 +11,5 @@
 ## Agent docs
 
 - 项目记忆:开始涉及本仓库的任务时(包括讨论方案、审查和改代码),在给出判断或修改前先 `ls .agentdocs/`,调用 `agent-docs` skill 并按其规则读取、应用相关记忆;续做任务时读取 `workflow/` 中对应的规格与工单。同一任务的后续对话按需补读。
-- 若 `agent-docs` 不可用,按文件名与领域文档首行的“何时读”读取相关领域文档,检查 `adr/` 中相关决策,涉及领域术语时读取 `glossary.md`(若存在);与既有决策冲突时指出冲突。
+- 规格锚定:非简单任务(超出单文件、单步、低风险)先在 `.agentdocs/workflow/` 落规格与工单,再动手。
+- 若 `agent-docs` 不可用,按文件名与“何时读”读取相关领域文档与 `issues/`、`research/` 笔记,检查 `adr/` 中相关决策,涉及领域术语时读取 `glossary.md`(若存在);与既有决策冲突时指出冲突。写回入口:决策 `adr/NNNN-slug.md`、术语 `glossary.md`、问题根因/测试报告/方案推演 `issues/NNNN-slug.md`、调研笔记 `research/<主题>.md`;规格与工单放 `workflow/<YYMMDD-slug>/`,任务结束先沉淀知识再删除目录,历史留给 git。

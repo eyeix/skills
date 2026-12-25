@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes: Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating task doc or ticket asked for?). Runs both reviews in parallel sub-agents and reports them side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
+description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes: Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating task doc, ticket, or issue record asked for?). Runs both reviews in parallel sub-agents, then runs an adversarial re-review where a red-team sub-agent tries to refute findings and find counterexamples and omissions and a blue-team sub-agent responds to each red-team finding. Reports all results side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
 ---
 
 # 两轴代码审查
@@ -8,9 +8,9 @@ description: "Review the changes since a fixed point (commit, branch, tag, or me
 审查 `HEAD` 与用户指定的固定点之间的 diff,沿两条轴:
 
 - **Standards(标准)**:代码是否遵守本仓库已写明的编码标准?
-- **Spec(规格)**:代码是否忠实实现了任务来源(任务文档/工单)?
+- **Spec(规格)**:代码是否忠实实现了任务来源(任务文档/工单/Issue 记录)?
 
-两轴作为**并行子代理**运行,互不污染上下文,本 skill 汇总各自发现。
+两轴作为**并行子代理**运行,互不污染上下文;之后经红蓝对抗复核,本 skill 汇总各自发现。
 
 ## 流程
 
@@ -28,7 +28,10 @@ description: "Review the changes since a fixed point (commit, branch, tag, or me
 
 1. 用户作为参数传入的路径(工单文件、任务文档);
 2. `.agentdocs/workflow/` 下与分支名或特性匹配的任务文档或工单(`task.md`、`tickets/*.md`);工单通常即规格——验收标准逐条对照;
-3. 都没找到时问用户规格在哪;没有规格则 **Spec 子代理跳过**,报告"无可用规格"。
+3. `.agentdocs/issues/` 下与分支名或特性匹配的 Issue 记录;
+4. 都没找到时问用户规格在哪。
+
+都没有可用规格时 **Spec 子代理跳过**,并在报告中注明「Spec 缺口:无可用规格」。非小改动(多文件或超出单步,以 diff 涉及文件数与改动范围判断)把 Spec 缺口列为一条发现,建议补 `task.md` 或 Issue 记录,不只是备注。
 
 ### 3. 定位标准来源
 
@@ -65,16 +68,39 @@ description: "Review the changes since a fixed point (commit, branch, tag, or me
 **Spec 子代理**的提示词包含:
 
 - diff 命令与提交列表;
-- 规格文件的路径或内容;
+- 规格文件(任务文档、工单或 Issue 记录)的路径或内容;
 - 任务书:"汇报:(a) 规格要求了但缺失或不完整的;(b) diff 里没被要求的行为(范围蔓延);(c) 看起来实现了但实现方式可疑的要求。每个发现引用规格原句。400 字以内。"
 
-规格缺失时跳过 Spec 子代理,在最终报告注明。
+规格缺失时跳过 Spec 子代理,在最终报告注明「Spec 缺口:无可用规格」;非小改动同时按第 2 步列为发现。
 
-### 5. 汇总
+### 5. 对抗复核
 
-两份报告分别放在 `## Standards` 与 `## Spec` 标题下,原文或轻整理。**不合并、不重排**:两轴分开正是设计——合并会让一轴掩盖另一轴。
+两轴报告生成后,依次运行红队与蓝队两个子代理。优先为它们选用与实现该变更的模型不同的异构模型;环境无法指定模型时在报告中注明「同模型限制」。
 
-结尾一行总结:每轴的发现总数与**各自轴内**最严重的问题(若有)。不跨轴选冠军:那是分离要防的重排。
+**红队子代理**的提示词包含:
+
+- diff 命令与提交列表;
+- Standards 与 Spec 两份报告(原文);
+- 规格文件的路径或内容(若有);
+- 任务书:"逐条尝试反驳两份报告里的每条发现;找出两份报告都漏掉的回归、反例、边界条件、范围蔓延与风险。每条给出文件/hunk 证据,区分「反驳原发现」与「新增问题」。400 字以内。"
+
+**蓝队子代理**的提示词包含:
+
+- 同样的 diff 命令与提交列表;
+- 红队清单(原文);
+- 任务书:"逐条回应每条红队发现:成立还是被驳回,给出依据。未被驳回的发现算确认。400 字以内。"
+
+蓝队未驳回的红队发现即确认发现。
+
+### 6. 汇总
+
+两份报告分别放在 `## Standards` 与 `## Spec` 标题下,原文或轻整理;对抗复核结果单独放在 `## 对抗复核` 标题下,与两轴分开、不合并。**不合并、不重排**:两轴分开正是设计——合并会让一轴掩盖另一轴。
+
+规格缺失时,「Spec 缺口:无可用规格」放在 `## Spec` 标题下(非小改动同时列为该节的一条发现)。
+
+`## 对抗复核` 列出确认的红队发现(含两份报告都漏掉的新问题)与被驳回项的简短理由。
+
+结尾一行总结:每轴的发现总数与**各自轴内**最严重的问题(若有),加上对抗复核确认条数,并说明红队模型是否与实现模型异构(否则注明「同模型限制」)。不跨轴选冠军:那是分离要防的重排。
 
 ## 为什么两轴
 

@@ -5,7 +5,7 @@ description: Project memory discipline for repos with an .agentdocs/ workspace. 
 
 # 工程记忆纪律
 
-`.agentdocs/` 是项目的记忆,不是文档库,更不是流程引擎:知识库里只放记忆(术语、决策、领域知识),过程产物(规格、工单)只进暂存区,任务结束即清空。
+`.agentdocs/` 是项目的记忆,不是文档库,更不是流程引擎:知识库里只放可跨任务检索的记忆(术语、决策、领域知识、Issue 记录、调研笔记),过程产物(规格、工单)只进暂存区,任务结束即清空。
 
 本 skill 是唯一持有 `.agentdocs/` 读写规则的 skill,其他 skill 不自带写规则;规格与工单的写法、拆法也只在这里规定,派发与协调由 agent 所在环境承担。
 
@@ -15,19 +15,21 @@ description: Project memory discipline for repos with an .agentdocs/ workspace. 
 
 ```
 .agentdocs/
-  glossary.md        # 术语表,懒创建
-  adr/NNNN-slug.md   # 决策记录,懒创建
-  <领域>.md          # 领域知识(架构、约束、复用规则),懒创建
-  workflow/          # 暂存区:仅进行中任务,任务结束清空,空则不存在
+  glossary.md          # 术语表,懒创建
+  adr/NNNN-slug.md     # 决策记录,懒创建
+  issues/NNNN-slug.md  # Issue 记录,懒创建
+  research/<主题>.md   # 调研笔记,懒创建
+  <领域>.md            # 领域知识(架构、约束、复用规则),懒创建
+  workflow/            # 暂存区:仅进行中任务,任务结束清空,空则不存在
 ```
 
-没有索引文件。导航由三层静态机制承担,均不需要运行时维护:目录位置语义、文件名自述、领域文档首行的"何时读"(如 `frontend.md` 首行:改任何前端代码前读)。开工 `ls .agentdocs/` 得到的视图永远不过期。
+没有索引文件。导航由三层静态机制承担,均不需要运行时维护:目录位置语义、文件名自述、文档首行的"何时读"(如 `frontend.md` 首行:改任何前端代码前读;Issue 记录标题下第一段写"何时读:…")。开工 `ls .agentdocs/` 得到的视图永远不过期。
 
 ## 读:任务开始前
 
 在涉及仓库的任务中,包括讨论方案、审查与编码,给出判断或修改之前执行以下步骤;同一任务的后续对话按需补读。
 
-1. `ls .agentdocs/`;领域文档按文件名与首行"何时读"判断与当前任务的相关性,逐一阅读相关者;
+1. `ls .agentdocs/`;领域文档与 `issues/` 按文件名与"何时读"判断与当前任务的相关性,`research/` 按文件名判断,逐一阅读相关者;
 2. 检查 `adr/` 中的文件名,阅读与当前任务相关的决策记录;产出与既有决策冲突时,显式指出冲突与理由,不静默覆盖;
 3. 涉及领域术语时读 `glossary.md`(若存在)。输出中的命名使用术语表规定的词,不使用其标记为避免的同义词;
 4. 续做任务时,检查 `workflow/` 并阅读对应的规格与工单;
@@ -35,14 +37,16 @@ description: Project memory discipline for repos with an .agentdocs/ workspace. 
 
 ## 写:知识沉淀
 
-判断只有一个问题:**不写这条,下次改代码会违反什么?** 有答案则按路由写入,没有则什么都不写。写下的内容只描述当前约束,不描述任务如何完成;历史由 git 保留。
+判断只有一个问题:**不写这条,下次开工前会少知道什么?** 有答案则按路由写入,没有则什么都不写。写下的内容只描述当前仍然生效的约束、根因与结论,不复述任务过程;历史由 git 保留。
 
 | 内容 | 位置 | 判断标准 |
 |------|------|---------|
 | 术语 | `glossary.md` | 代码、配置或 UI 中存在的词,且同义词会写错代码 |
 | 决策 | `adr/NNNN-slug.md` | 难逆转、无约束会误改、真实权衡,三条全满足 |
 | 跨文件约束 | 对应领域 `.md` | 多个任务里都要求同样写法 |
-| 局部实现、任务过程 | 不写 | 无长期价值 |
+| Issue 记录(Bug 根因闭环、测试计划/报告、Idea/方案推演) | `issues/NNNN-slug.md` | 下次排查同一问题、改动相关行为或做相关验证前会先读它 |
+| 调研笔记 | `research/<主题>.md` | 调研结论会被后续同主题任务读取 |
+| 局部实现、一次性任务过程 | 不写 | 无长期价值 |
 
 - 讨论中产生时当场写,不攒批;创建领域文档前先问读取场景:没有明确"谁在什么任务里会读它"的文档不创建,工作汇报与任务总结性质的文档属于此类;
 - 已有相关文档时更新它,不新建平行文档;更新按原格式重新组织全文,不在末尾追加;
@@ -63,7 +67,7 @@ description: Project memory discipline for repos with an .agentdocs/ workspace. 
 任务的规格与工单是过程产物,生命周期止于任务结束:
 
 - 进行中任务的规格与工单放 `workflow/YYMMDD-slug/`(`YYMMDD` 为当日日期,`slug` 为短横线连接的英文任务简述);
-- **规格** `task.md`:任务经 `/interview` 对齐后写入,简单任务(单文件、单步、低风险)除外;只写行为、位置与验证方式,对话里没有的决策填"待定";
+- **规格** `task.md`:非简单任务(超出单文件、单步、低风险)开工前必须有 `task.md`;规格来自 `/interview` 对齐或用户直接下达的需求整理;简单任务除外。只写行为、位置与验证方式,对话里没有的决策填"待定";
 - **工单** `tickets/NN-slug.md`:任务要分给多个上下文执行(换会话、派子代理)时,把规格拆成工单;工单是任务的唯一来源,变更先改工单,口头补充不构成任务;
 - 任务结束时:先完成上面的知识沉淀,然后删除该任务目录;`workflow/` 清空后目录本身不保留;
 - 历史归档依赖 git,不设 `done/`;跨会话恢复长任务靠暂存区里的规格与工单。
@@ -85,6 +89,7 @@ description: Project memory discipline for repos with an .agentdocs/ workspace. 
 
 - 术语表:读 [GLOSSARY-FORMAT.md](GLOSSARY-FORMAT.md) 后再写 `glossary.md`
 - 决策记录:读 [ADR-FORMAT.md](ADR-FORMAT.md) 后再写 `adr/`
+- Issue 记录:读 [ISSUE-FORMAT.md](ISSUE-FORMAT.md) 后再写 `issues/`
 - 规格:读 [task-doc-template.md](task-doc-template.md) 后再写 `task.md`
 - 工单:读 [ticket-template.md](ticket-template.md) 后再写 `tickets/`
 

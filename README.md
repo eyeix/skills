@@ -14,7 +14,7 @@
 
 - 每个 skill 只做一件事;何时用、怎么衔接由你键入或由模型按场景判断,没有预设的先后顺序,正文不出现"接下来运行 XX"式的链式指引;
 - 仅人可调的 skill 只在你键入时运行;模型可调的 skill 平时不用敲,模型按场景自动到达;
-- `.agentdocs/` 是项目的记忆,只放术语、决策与领域知识;规格与工单是过程产物,放 `workflow/` 暂存区,任务结束沉淀后删除,历史由 git 保留;
+- `.agentdocs/` 是项目的记忆,放术语、决策、领域知识、Issue 记录(根因、测试报告、方案推演)与调研笔记;规格与工单是过程产物,放 `workflow/` 暂存区,任务结束沉淀后删除,历史由 git 保留;
 - `agent-docs` 是唯一持有 `.agentdocs/` 读写规则的 skill,规格与工单的写法与拆法也在其中。
 
 ### 谱系说明
@@ -32,9 +32,9 @@
 
 ### 编码纪律(模型自动触发,也可键入)
 
-- [`agent-docs`](./agent-docs/SKILL.md) — 工程记忆纪律:开工先 `ls .agentdocs/` 再按需读;知识产生时当场沉淀为术语、决策或领域文档;规格与工单的写法与拆法在此;任务结束清空暂存区
+- [`agent-docs`](./agent-docs/SKILL.md) — 工程记忆纪律:开工先 `ls .agentdocs/` 再按需读;知识产生时当场沉淀为术语、决策、领域文档、Issue 记录或调研笔记;规格与工单的写法与拆法在此;任务结束清空暂存区
 - [`tdd`](./tdd/SKILL.md) — 红绿循环:预定接缝测试、反模式清单、一次一片 tracer bullet
-- [`code-review`](./code-review/SKILL.md) — 两轴并行子代理审查:Standards(编码标准+Fowler 气味基线)vs Spec(以规格/工单为源)
+- [`code-review`](./code-review/SKILL.md) — 两轴并行子代理审查:Standards(编码标准+Fowler 气味基线)vs Spec(以规格/工单/Issue 记录为源),随后红蓝队对抗复核
 - [`research`](./research/SKILL.md) — 后台代理按一手来源调研,发现带引用写入记忆
 - [`prototype`](./prototype/SKILL.md) — 一次性原型回答设计问题:逻辑出单 HTML 文件,UI 出多变体对比
 - [`diagnose`](./diagnose/SKILL.md) — 硬 bug 诊断纪律:先建紧凑可变红的反馈回路,再最小化、假设、插桩、修复、回归

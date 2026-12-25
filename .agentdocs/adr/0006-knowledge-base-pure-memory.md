@@ -1,6 +1,8 @@
 # 知识库纯记忆化与 skill 原子化
 
 > 编排命令与职责划分部分已被 [ADR-0007](0007-atomic-skills-without-orchestration.md) 修订(2026-12-20):`/team-dev` 删除,规格与工单的写入全部归 `agent-docs`,规格定稿不再并入 `interview`。知识库纯记忆化部分继续有效。
+>
+> 知识库纯记忆范围已被 [ADR-0008](0008-issue-records-and-research-notes.md) 修订(2026-12-25):新增 Issue 记录与调研笔记;`workflow/` 暂存区与历史归 git 继续有效。
 
 `.agentdocs/` 曾同时承担知识库与流程引擎职责(索引文件、任务文档生命周期、done/ 归档),导航与归档的维护仪式多于知识产出。现决定:知识库只放记忆(术语、决策、领域知识),不设索引文件——目录约定、文件名、领域文档首行"何时读"承担导航;`workflow/` 语义改为暂存区,任务结束时先沉淀知识再整目录删除,历史归档依赖 git;编排命令从八个收缩为三个(`/agentdocs-setup`、`/interview`、`/team-dev`),规格定稿并入 interview 终点,贯通切片拆解并入 team-dev,环境审查拆为独立的 env-review,`.agentdocs/` 读写规则唯一归 agent-docs skill,其他 skill 不自带写规则。
 
