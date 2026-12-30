@@ -7,7 +7,7 @@ description: Test-driven development. Use when the user wants to build features 
 
 TDD 是红 → 绿循环。本 skill 是让这个循环产出值得保留的测试的参考:什么是好测试、测试放哪、反模式、循环规则。每一节在每个循环都适用:循环前与循环中查阅,不是循环后。
 
-探索代码库时读 `.agentdocs/glossary.md`(若存在),让测试名与接口词汇对齐项目领域语言,并尊重所涉区域的决策记录(`adr/`)。
+探索代码库时按 `project-context` 检查工作区，读取 `.context/glossary.md`（若存在），让测试名与接口词汇对齐项目领域语言，并遵守 `.context/adr/` 中的相关决策。
 
 ## 什么是好测试
 

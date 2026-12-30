@@ -8,8 +8,9 @@
 - **组合引用**：skill 正文中"调 Skill 工具执行 `xxx`"式引用的技能名必须与实际存在的目录名一致；
 - **行为验证**：skill 行为以真实会话演练为准，新增 skill 至少演练主路径一次。
 
-## Agent docs
+## Project Context
 
-- 项目记忆:开始涉及本仓库的任务时(包括讨论方案、审查和改代码),在给出判断或修改前先 `ls .agentdocs/`,调用 `agent-docs` skill 并按其规则读取、应用相关记忆;续做任务时读取 `workflow/` 中对应的规格与工单。同一任务的后续对话按需补读。
-- 规格锚定:非简单任务(超出单文件、单步、低风险)先在 `.agentdocs/workflow/` 落规格与工单,再动手。
-- 若 `agent-docs` 不可用,按文件名与“何时读”读取相关领域文档与 `issues/`、`research/` 笔记,检查 `adr/` 中相关决策,涉及领域术语时读取 `glossary.md`(若存在);与既有决策冲突时指出冲突。写回入口:决策 `adr/NNNN-slug.md`、术语 `glossary.md`、问题根因/测试报告/方案推演 `issues/NNNN-slug.md`、调研笔记 `research/<主题>.md`;规格与工单放 `workflow/<YYMMDD-slug>/`,任务结束先沉淀知识再删除目录,历史留给 git。
+- 开始仓库任务（包括讨论、审查和改代码）时，先调用 `project-context` 检查工作区，再用 `ls .context/` 查看并按需读取相关上下文，之后再判断或修改。续做任务时读取对应的规格与工单。
+- 非简单任务（超出单文件、单步、低风险）先在 `.context/tasks/YYMMDD-slug/` 写 `spec.md`，跨会话或分派时拆为 `tickets/NN-slug.md`。任务结束先沉淀知识，再清理该任务目录，历史由 git 保留。
+- 若 `project-context` 不可用，先检查新旧目录。存在 `.agentdocs/` 时暂停使用上下文，提示运行 `/setup-context` 迁移；两者并存则报告冲突，不写入。两者都不存在且需要上下文时提示初始化。
+- 手动读取 `.context/` 时，按文件名与“何时读”选择根目录领域文档、`issues/` 与 `research/`，核对 `adr/` 中的决策，冲突时说明理由。涉及领域术语时读 `glossary.md`。决策写入 `adr/NNNN-slug.md`，术语写入 `glossary.md`，根因、测试报告和方案推演写入 `issues/NNNN-slug.md`，调研写入 `research/<主题>.md`，均按需创建。

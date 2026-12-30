@@ -11,7 +11,7 @@ disable-model-invocation: true
 本命令建立在项目领域模型与共享设计词汇之上:
 
 - 调 Skill 工具执行 `codebase-design` 获取架构词汇(**模块**、**接口**、**深度**、**接缝**、**适配器**、**杠杆**、**局部性**)及其原则(删除测试、"接口就是测试面"、"一个适配器 = 假想接缝,两个 = 真")。每条建议精确使用这些词,不漂移到"组件"、"服务"、"API"、"边界";
-- `.agentdocs/glossary.md` 的领域语言为好接缝命名;`adr/` 里记录的决策不重新开庭。
+- 用 `.context/glossary.md` 的领域语言为接缝命名，尊重 `.context/adr/` 中的决策。
 
 ## 流程
 
@@ -22,7 +22,7 @@ disable-model-invocation: true
 - 用户点名了方向(模块、子系统、痛点)就直接采用,跳过下面的推断;
 - 否则回看一段足够长的提交历史(`git log --oneline`)找热点:反复出现的文件与区域,让这些路径先拉住注意力。变更散落无热点时,放宽网。
 
-先读项目术语表(`.agentdocs/glossary.md`)与所涉区域的决策记录。
+先按 `project-context` 检查工作区，读取项目术语表与所涉区域的决策记录。
 
 然后派一个子代理扫代码库。不循僵硬的启发式,有机地探索,记下摩擦发生处:
 
@@ -51,7 +51,7 @@ disable-model-invocation: true
 
 报告以**首推**收尾:先做哪个候选、为什么。
 
-**领域词汇用 `.agentdocs/glossary.md`,架构词汇用 `codebase-design`。**术语表定义了"订单",就说"订单受理模块",不说"FooBarHandler",也不说"订单服务"。
+**领域词汇用 `.context/glossary.md`，架构词汇用 `codebase-design`。**术语表定义了"订单",就说"订单受理模块",不说"FooBarHandler",也不说"订单服务"。
 
 **ADR 冲突**:候选与既有 ADR 矛盾时,只在摩擦大到值得重审该决策时才呈现。在卡片上明确标记(如警示框:*"与 ADR-0007 矛盾,但值得重审,因为……"*)。不罗列每条 ADR 理论上禁止的重构。
 
@@ -63,9 +63,9 @@ disable-model-invocation: true
 
 用户选定候选后,调 Skill 工具执行 `interview`,沿决策树走:约束、依赖、深化后模块的形状、接缝后面是什么、哪些测试存活。
 
-决策定型时的沉淀由 `interview` 内联完成(它组合了 `agent-docs` 的写纪律):
+决策定型时，`interview` 按 `project-context` 的规则沉淀知识：
 
-- 给深化模块起的名字不在术语表里?加入 `.agentdocs/glossary.md`,文件不存在就懒创建;
+- 给深化模块起的名字不在术语表里？符合收录条件时写入 `.context/glossary.md`；
 - 对话中磨利了模糊术语?当场更新术语表;
 - 用户以承重的理由否决了候选?提供 ADR:*"要不要记成决策记录,免得未来的架构体检再提它?"*只在理由真的会被未来探索者需要时提供;一时性的("现在不值得")和自明的理由跳过;
 - 想为深化模块探索备选接口?调 Skill 工具执行 `codebase-design`,用它的 design-it-twice 并行子代理模式。

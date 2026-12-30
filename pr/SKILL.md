@@ -30,7 +30,7 @@ description: "Use when writing a PR body."
 
 ## 各节
 
-跳过一切铺垫,行文从短。用 `.agentdocs/glossary.md` 的领域语言。
+跳过一切铺垫，行文从短。按 `project-context` 检查工作区，使用 `.context/glossary.md` 的领域语言。
 
 ### Summary
 

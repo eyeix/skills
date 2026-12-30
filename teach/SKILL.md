@@ -97,4 +97,4 @@ argument-hint: "What would you like to learn about?"
 
 做课的同时产出参考文档。课程很少被重访,参考文档会被:它是课程的压缩精华,为快速查阅设计。适合做参考的主题形态:编程的语法与代码片段、流程的算法与流程图、瑜伽的体式与序列、健身的动作与计划、任何有自己行话的主题的术语表。
 
-术语表尤其关键:一旦建立,每课都遵守它(格式沿用本仓库 `agent-docs` 的 [GLOSSARY-FORMAT](../agent-docs/GLOSSARY-FORMAT.md),教学术语表存教学工作区内)。
+术语表一旦建立，每课都遵守它。格式沿用 `project-context` 的 [GLOSSARY-FORMAT](../project-context/GLOSSARY-FORMAT.md)，教学术语表仍存放在教学工作区内。

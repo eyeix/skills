@@ -7,7 +7,7 @@ description: "Relentless interview that sharpens a plan or design until shared u
 
 无情访谈用户,直到达成共享理解。
 
-讨论中产生的术语与决策的沉淀由 `agent-docs` 纪律承载,本 skill 不自带写规则。
+讨论中产生的术语与决策按 `project-context` 的规则沉淀，本 skill 不另设写入规则。
 
 ## 访谈:设计树与轮次
 
@@ -39,6 +39,6 @@ description: "Relentless interview that sharpens a plan or design until shared u
 
 前沿为空——设计树的每个分支都已走过,没有默默假设留下——且用户确认达成共享理解后,访谈收尾:
 
-1. **探索代码库**(若本次会话尚未探索):遵循 `agent-docs` skill 的读纪律;
+1. **探索代码库**（若本次会话尚未探索）：按 `project-context` 检查工作区并读取相关上下文；
 2. **确定测试边界**:找出将要验证本功能的既有接缝(seam),优先复用既有接缝,新接缝放在尽可能高的位置,全库接缝越少越好。与用户确认接缝选择;
-3. **落盘**:规格的写与不写、位置与模板都由 `agent-docs` 规定,调 Skill 工具执行它。
+3. **落盘**：调 Skill 工具执行 `project-context`，由它决定是否写 `spec.md`、写入位置与模板。

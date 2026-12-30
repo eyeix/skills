@@ -1,39 +1,48 @@
 ---
-name: agent-docs
-description: Project memory discipline for repos with an .agentdocs/ workspace. Use before making judgments or changes in repository tasks, including discussion, review and coding; when writing a task spec or splitting it into tickets; when a term or decision crystallizes during discussion; when deciding what to persist after finishing a task; or when .agentdocs/ is missing but the task needs it.
+name: project-context
+description: Use before repository discussions, reviews or code changes to check the project context layout and read relevant .context/ files. Also use when resuming work, writing specs or tickets, recording terms or decisions, preserving knowledge at task completion, or handling a missing .context/ or legacy .agentdocs/ workspace.
 ---
 
-# 工程记忆纪律
+# 项目上下文
 
-`.agentdocs/` 是项目的记忆,不是文档库,更不是流程引擎:知识库里只放可跨任务检索的记忆(术语、决策、领域知识、Issue 记录、调研笔记),过程产物(规格、工单)只进暂存区,任务结束即清空。
+开发者与 Agent 在仓库根目录的 `.context/` 共享项目上下文。术语、决策、领域知识、Issue 记录与调研笔记跨任务保留；规格与工单只在任务进行期间保留。
 
-本 skill 是唯一持有 `.agentdocs/` 读写规则的 skill,其他 skill 不自带写规则;规格与工单的写法、拆法也只在这里规定,派发与协调由 agent 所在环境承担。
+本 skill 统一规定上下文读写、规格编写与工单拆分。其他 skill 按这些规则使用上下文，派发与协调由运行环境负责。
 
-本 skill 假设所在仓库已由 `/agentdocs-setup` 初始化。若 `.agentdocs/` 不存在而任务需要它,告诉用户运行 `/agentdocs-setup`,不自行创建目录结构。
+## 先检查工作区
+
+首次使用项目上下文前，检查仓库根目录的 `.context/` 和 `.agentdocs/`，再决定是否读写。其他 skill 使用上下文时也遵循此检查。若路径不是目录、指向仓库外或被其他用途占用，报告冲突，停止读写。
+
+- 只有 `.context/`：按下文读写。若发现未迁完的 `workflow/` 或任务根下的 `task.md`，暂停使用，提示用户运行 `/setup-context` 核对剩余迁移项。
+- 只有 `.agentdocs/`：提示用户运行 `/setup-context` 显式迁移，不沿用旧路径，不创建新目录。
+- 两者并存：报告路径冲突，停止上下文读写，提示用户运行 `/setup-context` 比较差异并人工处理。
+- 两者都不存在：不依赖上下文的工作可继续；需要上下文时提示用户运行 `/setup-context` 初始化，不自行建根目录。
+
+迁移或冲突未解决时，暂停依赖上下文的步骤，不能把无法读取的规格或约束当成不存在。
 
 ## 布局:约定即索引
 
 ```
-.agentdocs/
+.context/
   glossary.md          # 术语表,懒创建
   adr/NNNN-slug.md     # 决策记录,懒创建
   issues/NNNN-slug.md  # Issue 记录,懒创建
   research/<主题>.md   # 调研笔记,懒创建
   <领域>.md            # 领域知识(架构、约束、复用规则),懒创建
-  workflow/            # 暂存区:仅进行中任务,任务结束清空,空则不存在
+  tasks/               # 暂存区:仅存放进行中任务，空则不存在
 ```
 
-没有索引文件。导航由三层静态机制承担,均不需要运行时维护:目录位置语义、文件名自述、文档首行的"何时读"(如 `frontend.md` 首行:改任何前端代码前读;Issue 记录标题下第一段写"何时读:…")。开工 `ls .agentdocs/` 得到的视图永远不过期。
+不维护索引。目录区分内容类型，文件名说明主题，领域文档首行与 Issue 记录标题下的第一段说明“何时读”。领域文档直接放在 `.context/` 下。
 
 ## 读:任务开始前
 
 在涉及仓库的任务中,包括讨论方案、审查与编码,给出判断或修改之前执行以下步骤;同一任务的后续对话按需补读。
 
-1. `ls .agentdocs/`;领域文档与 `issues/` 按文件名与"何时读"判断与当前任务的相关性,`research/` 按文件名判断,逐一阅读相关者;
+1. `ls .context/`；领域文档与 `issues/` 按文件名与“何时读”判断相关性，`research/` 按文件名判断，逐一阅读相关者；
 2. 检查 `adr/` 中的文件名,阅读与当前任务相关的决策记录;产出与既有决策冲突时,显式指出冲突与理由,不静默覆盖;
 3. 涉及领域术语时读 `glossary.md`(若存在)。输出中的命名使用术语表规定的词,不使用其标记为避免的同义词;
-4. 续做任务时,检查 `workflow/` 并阅读对应的规格与工单;
-5. 目录或文件不存在时静默继续,不标记缺失,不建议预先创建。
+4. 续做任务时，检查 `tasks/` 并读取对应任务的 `spec.md` 与 `tickets/` 中的工单；
+5. 已确认工作区可用后，缺少可选文档或子目录时静默继续，不预先创建。
 
 ## 写:知识沉淀
 
@@ -62,14 +71,14 @@ description: Project memory discipline for repos with an .agentdocs/ workspace. 
 - **边界场景压测**:讨论领域概念间关系时,构造边界场景探明概念的分界;
 - **与代码交叉验证**:用户的说法与代码矛盾时指出,不默认用户正确。
 
-## 暂存区:workflow/
+## 任务暂存区：tasks/
 
 任务的规格与工单是过程产物,生命周期止于任务结束:
 
-- 进行中任务的规格与工单放 `workflow/YYMMDD-slug/`(`YYMMDD` 为当日日期,`slug` 为短横线连接的英文任务简述);
-- **规格** `task.md`:非简单任务(超出单文件、单步、低风险)开工前必须有 `task.md`;规格来自 `/interview` 对齐或用户直接下达的需求整理;简单任务除外。只写行为、位置与验证方式,对话里没有的决策填"待定";
+- 进行中任务的规格与工单放 `.context/tasks/YYMMDD-slug/`，`YYMMDD` 为当日日期，`slug` 为短横线连接的英文任务简述；
+- **规格** `spec.md`：非简单任务（超出单文件、单步、低风险）开工前必须有规格。根据 `/interview` 对齐结果或用户直接下达的需求整理，只写行为、位置与验证方式，对话里没有的决策填“待定”；
 - **工单** `tickets/NN-slug.md`:任务要分给多个上下文执行(换会话、派子代理)时,把规格拆成工单;工单是任务的唯一来源,变更先改工单,口头补充不构成任务;
-- 任务结束时:先完成上面的知识沉淀,然后删除该任务目录;`workflow/` 清空后目录本身不保留;
+- 任务结束时先沉淀知识，再删除该任务目录。仅当 `tasks/` 已空时才移除它；
 - 历史归档依赖 git,不设 `done/`;跨会话恢复长任务靠暂存区里的规格与工单。
 
 拆工单按**贯通切片**:
@@ -90,9 +99,9 @@ description: Project memory discipline for repos with an .agentdocs/ workspace. 
 - 术语表:读 [GLOSSARY-FORMAT.md](GLOSSARY-FORMAT.md) 后再写 `glossary.md`
 - 决策记录:读 [ADR-FORMAT.md](ADR-FORMAT.md) 后再写 `adr/`
 - Issue 记录:读 [ISSUE-FORMAT.md](ISSUE-FORMAT.md) 后再写 `issues/`
-- 规格:读 [task-doc-template.md](task-doc-template.md) 后再写 `task.md`
+- 规格：读 [spec-template.md](spec-template.md) 后再写 `spec.md`
 - 工单:读 [ticket-template.md](ticket-template.md) 后再写 `tickets/`
 
 ## 边界
 
-- 跨项目记忆(用户偏好、机器差异)不写入 `.agentdocs/`。
+- 跨项目记忆（用户偏好、机器差异）不写入 `.context/`。

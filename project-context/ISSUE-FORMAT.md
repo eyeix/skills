@@ -1,6 +1,6 @@
 # Issue 记录格式
 
-Issue 记录位于 `.agentdocs/issues/`,文件名 `NNNN-kebab-slug.md`,编号从 `0001` 递增。首次需要记录时创建该目录。
+Issue 记录位于 `.context/issues/`，文件名 `NNNN-kebab-slug.md`，编号从 `0001` 递增。首次需要记录时创建该目录。
 
 ## 写入条件
 

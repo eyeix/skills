@@ -7,7 +7,7 @@ description: Diagnosis loop for hard bugs and performance regressions. Use when 
 
 对付硬 bug 的纪律。跳过任何阶段都要有明确理由。
 
-探索代码库时读 `.agentdocs/glossary.md`(若存在),建立相关模块的清晰心智模型,并检查所涉区域的决策记录(`adr/`)。
+探索代码库时按 `project-context` 检查工作区，读取 `.context/glossary.md`（若存在）与 `.context/adr/` 中的相关决策，厘清模块之间的关系。
 
 ## 脱敏
 
@@ -135,4 +135,4 @@ description: Diagnosis loop for hard bugs and performance regressions. Use when 
 - [ ] 回归测试通过(或已记录无接缝)
 - [ ] 全部 `[DEBUG-...]` 插桩已移除(grep 该前缀)
 - [ ] 抛弃型产物已删除(或移到明确标记的调试位置)
-- [ ] 被证实的那个假设已写进 commit / PR 信息,下一个调试的人会学到;值得跨任务检索的根因闭环按 `agent-docs` 的规则沉淀为 Issue 记录
+- [ ] 被证实的那个假设已写进 commit / PR 信息,下一个调试的人会学到;值得跨任务检索的根因闭环按 `project-context` 的规则沉淀为 Issue 记录

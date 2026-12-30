@@ -24,18 +24,18 @@ description: "Review the changes since a fixed point (commit, branch, tag, or me
 
 ### 2. 定位规格来源
 
-按顺序找任务来源:
+先按 `project-context` 检查工作区。旧布局或目录冲突会影响规格和标准的定位，先报告并暂停审查，不按「Spec 缺口」处理。检查通过后按顺序找任务来源：
 
 1. 用户作为参数传入的路径(工单文件、任务文档);
-2. `.agentdocs/workflow/` 下与分支名或特性匹配的任务文档或工单(`task.md`、`tickets/*.md`);工单通常即规格——验收标准逐条对照;
-3. `.agentdocs/issues/` 下与分支名或特性匹配的 Issue 记录;
+2. `.context/tasks/` 下与分支名或特性匹配的任务规格或工单（`spec.md`、`tickets/*.md`），逐条对照验收标准；
+3. `.context/issues/` 下与分支名或特性匹配的 Issue 记录；
 4. 都没找到时问用户规格在哪。
 
-都没有可用规格时 **Spec 子代理跳过**,并在报告中注明「Spec 缺口:无可用规格」。非小改动(多文件或超出单步,以 diff 涉及文件数与改动范围判断)把 Spec 缺口列为一条发现,建议补 `task.md` 或 Issue 记录,不只是备注。
+都没有可用规格时 **Spec 子代理跳过**,并在报告中注明「Spec 缺口:无可用规格」。非小改动(多文件或超出单步,以 diff 涉及文件数与改动范围判断)把 Spec 缺口列为一条发现,建议补 `spec.md` 或 Issue 记录，不只是备注。
 
 ### 3. 定位标准来源
 
-仓库里任何写明代码该怎么写的东西:`CODING_STANDARDS.md`、`CONTRIBUTING.md`、`.agentdocs/` 下的领域文档中的编码约束。
+读取仓库中明确规定编码方式的文档，包括 `CODING_STANDARDS.md`、`CONTRIBUTING.md` 和 `.context/` 下的领域文档。
 
 在仓库标准之上,Standards 轴始终携带下方的**气味基线**:固定的 Fowler 代码气味清单(《重构》第 3 章),仓库什么都没写时它也生效。两条约束:
 

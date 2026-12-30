@@ -1,6 +1,6 @@
 # skills
 
-个人常用 Skills 合集,零系统提示词依赖:全新环境安装本仓库即获得完整的工程组织能力(记忆纪律、任务文档、编码纪律、知识沉淀)。
+个人常用 Skills 合集，安装后即可管理项目上下文、编写任务规格、执行编码检查并沉淀知识，无需额外的系统提示词。
 
 ## 安装
 
@@ -8,31 +8,36 @@
 /install-github eyeix/skills
 ```
 
+## Project Context
+
+在项目根目录运行 `/setup-context`，确认工作区和入口指针后初始化 `.context/`。领域文档直接放在根下，术语、决策、问题记录和调研笔记按需写入 `glossary.md`、`adr/`、`issues/` 和 `research/`。
+
+旧项目也运行 `/setup-context`。确认迁移清单后，`.agentdocs/` 改为 `.context/`，`workflow/` 改为 `tasks/`，任务规格 `task.md` 改为 `spec.md`，工单与历史记录保留。新旧目录并存时只报告差异，由你处理冲突后再运行。安装或更新 skill 不会自动迁移项目。
+
 ## 工程体系总览
 
 ### 组合关系
 
 - 每个 skill 只做一件事;何时用、怎么衔接由你键入或由模型按场景判断,没有预设的先后顺序,正文不出现"接下来运行 XX"式的链式指引;
 - 仅人可调的 skill 只在你键入时运行;模型可调的 skill 平时不用敲,模型按场景自动到达;
-- `.agentdocs/` 是项目的记忆,放术语、决策、领域知识、Issue 记录(根因、测试报告、方案推演)与调研笔记;规格与工单是过程产物,放 `workflow/` 暂存区,任务结束沉淀后删除,历史由 git 保留;
-- `agent-docs` 是唯一持有 `.agentdocs/` 读写规则的 skill,规格与工单的写法与拆法也在其中。
+- `project-context` 统一管理项目上下文。进行中的任务在 `.context/tasks/YYMMDD-slug/` 下保存 `spec.md` 与 `tickets/`，任务结束时先沉淀可复用的知识，再清理该任务目录。
 
 ### 谱系说明
 
-任务环节与记忆体系为本仓库原创;编码纪律(tdd、code-review、research、prototype、diagnose、pr、codebase-design、writing-for-agents 等)重构自 [mattpocock/skills](https://github.com/mattpocock/skills),保留其纪律骨架,适配 `.agentdocs/` 布局与组合方式。
+任务环节与项目上下文体系为本仓库原创。编码纪律（tdd、code-review、research、prototype、diagnose、pr、codebase-design、writing-for-agents 等）重构自外部上游，适配 `.context/` 布局与组合方式。
 
 ## Skills
 
 ### 任务环节
 
-- [`agentdocs-setup`](./agentdocs-setup/SKILL.md) — 初始化项目 `.agentdocs/` 布局与 AGENTS.md 指针块,每仓库一次
+- [`setup-context`](./setup-context/SKILL.md) — 初始化项目上下文、迁移旧布局或检查已有入口
 - [`interview`](./interview/SKILL.md) — 无情访谈对齐想法,直到前沿清空、达成共享理解;也会被模型按 "拷问/grill" 触发词自动到达
 - [`wayfinder`](./wayfinder/SKILL.md) — 超出单会话的大工程:绘制决策地图,四型决策工单逐张解决,雾区渐进毕业,直到路线清晰
 - [`handoff`](./handoff/SKILL.md) — 会话压缩为交接文档,写入暂存区,含下一会话建议 skills
 
 ### 编码纪律(模型自动触发,也可键入)
 
-- [`agent-docs`](./agent-docs/SKILL.md) — 工程记忆纪律:开工先 `ls .agentdocs/` 再按需读;知识产生时当场沉淀为术语、决策、领域文档、Issue 记录或调研笔记;规格与工单的写法与拆法在此;任务结束清空暂存区
+- [`project-context`](./project-context/SKILL.md) — 开工前检查并读取项目上下文，记录可复用的知识，编写规格与拆分工单，续做时恢复任务上下文
 - [`tdd`](./tdd/SKILL.md) — 红绿循环:预定接缝测试、反模式清单、一次一片 tracer bullet
 - [`code-review`](./code-review/SKILL.md) — 两轴并行子代理审查:Standards(编码标准+Fowler 气味基线)vs Spec(以规格/工单/Issue 记录为源),随后红蓝队对抗复核
 - [`research`](./research/SKILL.md) — 后台代理按一手来源调研,发现带引用写入记忆
