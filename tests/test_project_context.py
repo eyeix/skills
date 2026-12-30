@@ -42,6 +42,39 @@ class ContextContractTests(unittest.TestCase):
         self.assertIn("`spec.md`", pointer)
         self.assertIn("`/setup-context`", pointer)
 
+        self.assertIn("不创建、维护或依赖全局索引", pointer)
+        self.assertNotRegex(pointer, r"(?i)\.context/(index|readme|memory|context)\.md")
+
+    def test_global_index_is_not_a_domain_filename_rule(self):
+        for directory in (CORE, SETUP):
+            with self.subTest(skill=directory.name):
+                text = read(directory / "SKILL.md")
+                self.assertIn("全局索引", text)
+                self.assertIn("`index.md`", text)
+                self.assertIn("不分大小写", text)
+                self.assertIn("单个任务的地图不属于全局索引", text)
+        daily = read(CORE / "SKILL.md")
+        self.assertRegex(daily, r"发现全局索引.*`/setup-context`.*不自行改写或删除")
+
+    def test_setup_checks_existing_workspace_before_noop(self):
+        setup = read(SETUP / "SKILL.md")
+        existing = next(
+            line for line in setup.splitlines() if line.startswith("- **只有 `.context/`")
+        )
+        self.assertIn("检查遗留索引", existing)
+        self.assertNotIn("无需改动", existing)
+        self.assertRegex(setup, r"无遗留索引.*无需改动")
+
+    def test_index_removal_requires_separate_consent(self):
+        setup = read(SETUP / "SKILL.md")
+        self.assertIn("确认迁移不等于确认删除索引", setup)
+        verify = setup.index("逐项回读目标")
+        consent = setup.index("逐项取得用户单独明确确认")
+        self.assertLess(verify, consent)
+        self.assertIn("不请求删除", setup[verify:consent])
+        self.assertIn("未确认或拒绝时保留原文", setup[consent:])
+        self.assertIn("不得整文件删除", setup[consent:])
+
     def test_context_consumers(self):
         legacy = (
             r"\.agentdocs/|agentdocs-setup|\bagent-docs\b|"
